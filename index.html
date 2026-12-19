@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mehmet Ertan • Koçluk Sistemi</title>
+  <style>
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#eef2ff;color:#0f172a}
+    .wrap{max-width:1420px;margin:0 auto}
+    .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+    .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+    .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+    .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+    .grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+    .card{background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:14px}
+    .kpi{background:linear-gradient(135deg,#fff,#f8fafc);border:1px solid #cbd5e1;border-radius:14px;padding:12px 14px}
+    .kpi .val{font-size:24px;font-weight:800;color:#312e81;margin-top:4px}
+    .kpi .lbl{font-size:12px;color:#64748b;font-weight:600}
+    header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid #cbd5e1;padding:12px 16px}
+    .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    button,select,input{font:inherit;border-radius:10px;border:1px solid #cbd5e1;padding:8px 10px;background:#fff;color:#0f172a}
+    button{cursor:pointer;font-weight:700;font-size:12.5px}
+    .primary{background:#3730a3;color:#fff;border-color:#3730a3}
+    .success{background:#047857;color:#fff;border-color:#047857}
+    .whatsapp{background:#16a34a;color:#fff;border-color:#16a34a}
+    .dark{background:#0f172a;color:#fff;border-color:#0f172a}
+    .tab.active{background:#e0e7ff;color:#3730a3;border-color:#6366f1}
+    .muted{color:#64748b;font-size:12px}
+    .table-wrap{overflow-x:auto;border:1px solid #cbd5e1;border-radius:12px}
+    table{width:100%;border-collapse:collapse;min-width:1120px;font-size:12px}
+    th,td{border:1px solid #e2e8f0;padding:6px;vertical-align:top}
+    th{background:#f8fafc;text-align:left}
+    .done{background:#ecfdf5}
+    .today-card{border:1px solid #e2e8f0;border-radius:12px;padding:12px;background:#f8fafc;margin-bottom:10px}
+    .today-card.done{background:#ecfdf5;border-color:#6ee7b7}
+    .topic-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px;border:1px solid #e2e8f0;border-radius:8px;background:#fff;margin-bottom:6px;font-size:12px}
+    .topic-row.picked{background:#eef2ff;border-color:#818cf8}
+    .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#0f172a,#312e81)}
+    .login-box{width:100%;max-width:440px;background:#fff;border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:10px}
+    .item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 11px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc;margin-bottom:7px;font-size:12.5px}
+  </style>
+</head>
+<body>
+  <div id="loginScreen" class="login-wrap">
+    <form id="loginForm" class="login-box">
+      <h1 style="margin:0;font-size:20px;">Mehmet Ertan • Giriş</h1>
+      <div class="muted">Koç: ertan / 1234 • Veli: veli / 1234</div>
+      <input id="loginUser" type="text" placeholder="Kullanıcı veya T.C." />
+      <input id="loginPass" type="password" placeholder="Şifre" />
+      <button type="submit" class="primary">Giriş Yap</button>
+      <div class="controls">
+        <button type="button" id="qCoach" class="dark" style="flex:1">Koç Paneli</button>
+        <button type="button" id="qStudent" class="tab active" style="flex:1">Öğrenci Örnek</button>
+      </div>
+    </form>
+  </div>
+
+  <div id="appScreen" style="display:none;">
+    <header>
+      <div class="wrap">
+        <div class="row">
+          <div>
+            <strong style="font-size:16px;">Mehmet Ertan • Koçluk Sistemi</strong>
+            <div class="muted" id="roleSub">Koç Paneli</div>
+          </div>
+          <div class="controls">
+            <select id="studentSelect"></select>
+            <select id="gradeSelect"></select>
+            <select id="weekSelect"></select>
+            <button type="button" id="templateBtn" class="primary">Şablon Diz</button>
+            <button type="button" id="logoutBtn" class="dark">Çıkış</button>
+          </div>
+        </div>
+        <div class="tabs" id="tabsBar">
+          <button type="button" class="tab" data-tab="today">Bugün (Görev + Rutin)</button>
+          <button type="button" class="tab active" data-tab="plan">Haftalık Plan (07:00-24:00)</button>
+          <button type="button" class="tab" data-tab="topics">Konular (Maarif &amp; YKS)</button>
+          <button type="button" class="tab" data-tab="analysis">Analizler &amp; Net</button>
+          <button type="button" class="tab" data-tab="parent">Veli Bilgilendirme (WhatsApp)</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap" style="padding:16px;">
+      <div class="grid4">
+        <div class="kpi"><div class="lbl">Haftalık Toplam Soru</div><div class="val" id="kpiQ">0</div></div>
+        <div class="kpi"><div class="lbl">Haftalık Çalışma Süresi</div><div class="val" id="kpiM">0 dk</div></div>
+        <div class="kpi"><div class="lbl">Tamamlanan Görev</div><div class="val" id="kpiDone">0 / 0</div></div>
+        <div class="kpi"><div class="lbl">Tamamlanan Rutin &amp; Okuma</div><div class="val" id="kpiRutin">0</div></div>
+      </div>
+
+      <section id="view-today" class="card" style="display:none;">
+        <div class="row" style="margin-bottom:12px;">
+          <strong id="todayTitle">Bugünün Görevleri</strong>
+          <select id="todayDaySelect"></select>
+        </div>
+        <div id="todayList"></div>
+      </section>
+
+      <section id="view-plan" class="card">
+        <div class="row" style="margin-bottom:10px;">
+          <strong id="planTitle">Haftalık Plan (07:00 - 24:00)</strong>
+          <div class="muted">Okul çıkışı 9-12: 16:00 sonrası • Mezun: 07:00-24:00</div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr id="planHead"></tr></thead>
+            <tbody id="planBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="view-topics" style="display:none;">
+        <div class="card" style="margin-bottom:14px;">
+          <div class="row" style="margin-bottom:10px;">
+            <strong id="topicsTitle">Ders Ders Konu Seçimi &amp; Ekleme</strong>
+            <div class="controls" id="topicFilterBar">
+              <button type="button" class="tab active" data-filter="ALL">Tümü</button>
+              <button type="button" class="tab" data-filter="TYT">TYT</button>
+              <button type="button" class="tab" data-filter="AYT">AYT</button>
+            </div>
+          </div>
+          <div class="controls" style="margin-bottom:12px;">
+            <select id="addTopicSubject"></select>
+            <input id="newTopicInput" type="text" placeholder="Yeni konu adı ekle (örn. AYT - Diziler)" style="flex:1;min-width:220px;" />
+            <button type="button" id="addTopicBtn" class="success">Konu Ekle</button>
+          </div>
+          <div class="grid3" id="topicsGrid"></div>
+        </div>
+        <div class="card">
+          <div class="row" style="margin-bottom:10px;">
+            <strong>Kaynak Kitaplar</strong>
+            <div class="controls">
+              <input id="newBankInput" type="text" placeholder="Soru bankası adı" />
+              <button type="button" id="addBankBtn" class="primary">Ekle</button>
+            </div>
+          </div>
+          <div id="banksList"></div>
+        </div>
+      </section>
+
+      <section id="view-analysis" style="display:none;">
+        <div class="grid2" style="margin-bottom:14px;">
+          <div class="card">
+            <strong style="display:block;margin-bottom:8px;">4 Haftalık Soru Analizi</strong>
+            <svg id="barChart" viewBox="0 0 460 180" style="width:100%;height:180px;background:#f8fafc;border-radius:10px;"></svg>
+          </div>
+          <div class="card">
+            <strong style="display:block;margin-bottom:8px;">Deneme TYT / AYT Net Analizi</strong>
+            <svg id="lineChart" viewBox="0 0 460 180" style="width:100%;height:180px;background:#f8fafc;border-radius:10px;"></svg>
+          </div>
+        </div>
+        <div class="card">
+          <div class="controls" style="margin-bottom:10px;">
+            <input id="examTitle" type="text" placeholder="Deneme adı" />
+            <input id="examTyt" type="number" step="0.25" placeholder="TYT Net" style="width:110px" />
+            <input id="examAyt" type="number" step="0.25" placeholder="AYT Net" style="width:110px" />
+            <button type="button" id="addExamBtn" class="primary">Deneme Ekle</button>
+          </div>
+          <div id="examsList"></div>
+        </div>
+      </section>
+
+      <section id="view-parent" class="card" style="display:none;">
+        <strong style="display:block;margin-bottom:10px;">Öğrenci &amp; Veli İletişim / WhatsApp Raporu</strong>
+        <div class="grid2" style="margin-bottom:12px;">
+          <div class="controls" style="flex-direction:column;align-items:stretch;">
+            <label class="muted">Öğrenci Adı Soyadı</label>
+            <input id="cStudentName" type="text" placeholder="Öğrenci Adı" />
+            <label class="muted">Öğrenci Telefon</label>
+            <input id="cStudentPhone" type="text" placeholder="05xx xxx xx xx" />
+          </div>
+          <div class="controls" style="flex-direction:column;align-items:stretch;">
+            <label class="muted">Veli Adı Soyadı</label>
+            <input id="cParentName" type="text" placeholder="Veli Adı" />
+            <label class="muted">Veli WhatsApp Telefon</label>
+            <input id="cParentPhone" type="text" placeholder="05xx xxx xx xx" />
+          </div>
+        </div>
+        <div class="card" style="background:#f8fafc;margin-bottom:12px;">
+          <div class="muted" style="margin-bottom:6px;">Gönderilecek Rapor Önizlemesi:</div>
+          <div id="waPreview" style="white-space:pre-line;font-size:13px;"></div>
+        </div>
+        <div class="controls">
+          <button type="button" id="saveContactBtn" class="primary">Bilgileri Kaydet</button>
+          <button type="button" id="sendWaBtn" class="whatsapp">WhatsApp ile Veliye Gönder</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+<script>
+(function () {
+  var KEY = "ertan_kocluk_full_v6";
+  var DAYS = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
+  var WEEKS = ["1. Hafta", "2. Hafta", "3. Hafta", "4. Hafta"];
+  var GRADES = ["9. Sınıf", "10. Sınıf", "11. Sınıf", "12. Sınıf", "Mezun"];
+  var HOURS = [
+    "07:00","07:30","08:00","08:30","09:00","09:30","10:00","10:15","10:30","11:00","11:30",
+    "12:00","12:30","12:45","13:00","13:30","14:00","14:30","15:00","15:30","16:00","16:30",
+    "17:00","17:15","17:30","18:00","18:15","18:30","19:00","19:30","19:45","20:00","20:30",
+    "20:45","21:00","21:30","22:00","22:30","23:00","23:30","24:00"
+  ];
+  var SLOTS_SCHOOL = [["16:00","17:00"],["17:15","18:15"],["18:30","19:30"],["19:45","20:45"],["21:00","22:00"],["22:15","23:00"]];
+  var SLOTS_GRAD = [["08:30","10:00"],["10:15","11:45"],["13:00","14:30"],["15:00","16:30"],["17:00","18:30"],["20:00","21:30"]];
+  var SUBJECTS = ["Matematik","Geometri","Türkçe / Edebiyat","Fizik","Kimya","Biyoloji","Tarih","Coğrafya"];
+
+  var BASE_9_11 = {
+    "9. Sınıf": {
+      "Matematik": ["Sayılar","Nicelikler ve Değişimler","Cebirsel İfadeler","Denklem ve Eşitsizlikler","Algoritma ve Bilişim","Veriden Olasılığa"],
+      "Geometri": ["Geometrik Şekiller","Açılar ve Üçgenler","Eşlik ve Benzerlik","Üçgende Alan"],
+      "Türkçe / Edebiyat": ["Sözün İnceliği","Anlam Arayışı (Paragraf)","Anlamın Yapı Taşları","Dil Bilgisi ve Yazım","Edebi Türler"],
+      "Fizik": ["Fizik Bilimi ve Kariyer Keşfi","Kuvvet ve Hareket","Akışkanlar","Enerji","Isı ve Sıcaklık"],
+      "Kimya": ["Etkileşim","Çeşitlilik","Sürdürülebilirlik","Atom ve Periyodik Sistem","Kimyasal Türler"],
+      "Biyoloji": ["Yaşam","Organizasyon","Hücre","Canlıların Sınıflandırılması"],
+      "Tarih": ["Geçmişin İnşa Sürecinde Tarih","Eski Çağ Medeniyetleri","Orta Çağ Medeniyetleri"],
+      "Coğrafya": ["Coğrafyanın Doğası","Mekânsal Bilgi Teknolojileri","Doğal Sistemler ve Süreçler","Beşeri Sistemler"]
+    },
+    "10. Sınıf": {
+      "Matematik": ["Sayısal Mantık ve Sayma","Fonksiyonlar","Polinomlar","2. Derece Denklemler","Veri ve Olasılık"],
+      "Geometri": ["Üçgende Yardımcı Elemanlar","Çokgenler","Dörtgenler","Katı Cisimlere Giriş"],
+      "Türkçe / Edebiyat": ["Şiir İnceleme","Anlatmaya Bağlı Türler","Cümlenin Ögeleri","Paragraf ve Anlam"],
+      "Fizik": ["Elektrik ve Manyetizma","Basınç ve Kaldırma Kuvveti","Dalgalar","Optik"],
+      "Kimya": ["Kimyanın Temel Kanunları ve Mol","Karışımlar","Asitler, Bazlar ve Tuzlar","Kimya Her Yerde"],
+      "Biyoloji": ["Hücre Bölünmeleri (Mitoz-Mayoz)","Kalıtım","Ekosistem Ekolojisi"],
+      "Tarih": ["Beylikten Devlete Osmanlı","Dünya Gücü Osmanlı","Osmanlı Kültür ve Medeniyeti"],
+      "Coğrafya": ["Dünyanın Tektonik Oluşumu","Su, Toprak ve Bitki","Nüfus ve Göç","Ekonomik Faaliyetler"]
+    },
+    "11. Sınıf": {
+      "Matematik": ["Trigonometri","Analitik Geometri","Fonksiyonlarda Uygulamalar","Denklem ve Eşitsizlik Sistemleri","Logaritma","Diziler"],
+      "Geometri": ["Doğrunun Analitik İncelenmesi","Çember ve Daire","Uzay Geometri (Katı Cisimler)"],
+      "Türkçe / Edebiyat": ["Hikâye ve Roman","Şiir (Tanzimat-Servetifünun-Cumhuriyet)","Makale ve Sohbet","Dil Bilgisi"],
+      "Fizik": ["Vektörler ve Bağıl Hareket","Newton'un Hareket Yasaları","Enerji ve İtme-Momentum","Tork, Denge ve Kütle Merkezi","Elektrik ve Manyetizma"],
+      "Kimya": ["Modern Atom Teorisi","Gazlar","Sıvı Çözeltiler","Kimyasal Tepkimelerde Enerji ve Hız","Kimyasal Denge"],
+      "Biyoloji": ["Sinir Sistemi ve Endokrin","Duyu Organları","Destek ve Hareket","Sindirim, Dolaşım ve Solunum","Üriner ve Üreme Sistemi"],
+      "Tarih": ["Değişen Dünya Dengeleri","Osmanlı'da Modernleşme","Sermaye ve Emek"],
+      "Coğrafya": ["Biyoçeşitlilik","Madde Döngüleri","Şehirlerin Fonksiyonları","Türkiye Ekonomisi"]
+    }
+  };
+
+  var BASE_YKS = {
+    "Matematik": [
+      "TYT - Temel Kavramlar","TYT - Sayı Basamakları","TYT - Bölme ve Bölünebilme","TYT - EBOB-EKOK",
+      "TYT - Rasyonel Sayılar","TYT - Basit Eşitsizlikler","TYT - Mutlak Değer","TYT - Üslü ve Köklü Sayılar",
+      "TYT - Çarpanlara Ayırma","TYT - Oran Orantı","TYT - Problemler","TYT - Kümeler ve Mantık",
+      "TYT - Fonksiyonlar","TYT - Polinomlar","TYT - Permütasyon-Kombinasyon-Olasılık",
+      "AYT - 2. Derece Denklemler ve Parabol","AYT - Eşitsizlikler","AYT - Trigonometri","AYT - Logaritma",
+      "AYT - Diziler","AYT - Limit ve Süreklilik","AYT - Türev","AYT - İntegral"
+    ],
+    "Geometri": [
+      "TYT - Doğruda ve Üçgende Açılar","TYT - Dik ve Özel Üçgenler","TYT - Açıortay ve Kenarortay",
+      "TYT - Benzerlik ve Alan","TYT - Çokgenler ve Dörtgenler","TYT - Çember ve Daire",
+      "AYT - Analitik Geometri","AYT - Katı Cisimler","AYT - Dönüşüm Geometrisi"
+    ],
+    "Türkçe / Edebiyat": [
+      "TYT - Sözcükte ve Cümlede Anlam","TYT - Paragraf","TYT - Ses Bilgisi","TYT - Yazım ve Noktalama",
+      "TYT - Sözcük Türleri","TYT - Cümlenin Ögeleri","TYT - Anlatım Bozukluğu",
+      "AYT - Şiir Bilgisi ve Edebi Sanatlar","AYT - Halk Edebiyatı","AYT - Divan Edebiyatı",
+      "AYT - Tanzimat-Servetifünun-Fecriati","AYT - Milli Edebiyat ve Cumhuriyet","AYT - Edebi Akımlar"
+    ],
+    "Fizik": [
+      "TYT - Fizik Bilimine Giriş","TYT - Madde ve Özellikleri","TYT - Hareket ve Kuvvet","TYT - İş, Güç, Enerji",
+      "TYT - Isı ve Sıcaklık","TYT - Elektrostatik ve Elektrik","TYT - Basınç ve Kaldırma","TYT - Dalgalar ve Optik",
+      "AYT - Vektörler ve Bağıl Hareket","AYT - Atışlar","AYT - İtme ve Momentum","AYT - Tork ve Denge",
+      "AYT - Elektrik ve Manyetizma","AYT - Çembersel Hareket","AYT - Basit Harmonik Hareket","AYT - Modern Fizik"
+    ],
+    "Kimya": [
+      "TYT - Kimya Bilimi","TYT - Atom ve Periyodik Sistem","TYT - Kimyasal Türler","TYT - Maddenin Halleri",
+      "TYT - Doğa ve Kimya","TYT - Mol ve Hesaplamalar","TYT - Karışımlar","TYT - Asitler, Bazlar, Tuzlar",
+      "AYT - Modern Atom Teorisi","AYT - Gazlar","AYT - Sıvı Çözeltiler","AYT - Enerji, Hız ve Denge",
+      "AYT - Kimya ve Elektrik","AYT - Organik Kimya"
+    ],
+    "Biyoloji": [
+      "TYT - Canlıların Ortak Özellikleri","TYT - Hücre","TYT - Canlıların Sınıflandırılması",
+      "TYT - Mitoz-Mayoz","TYT - Kalıtım","TYT - Ekosistem",
+      "AYT - Sistemler","AYT - Komünite ve Popülasyon","AYT - Genden Proteine","AYT - Fotosentez-Solunum","AYT - Bitki Biyolojisi"
+    ],
+    "Tarih": [
+      "TYT - Tarih Bilimi","TYT - İlk ve Orta Çağlarda Türk Dünyası","TYT - Osmanlı Devleti",
+      "TYT -
